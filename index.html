@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="ISTORIA（イストリア）は、美術館で目の前の作品の見どころを、見る順番に沿って案内するiPhone向けAI鑑賞ガイドです。ガイドを体験し、配信開始のお知らせに事前登録できます。" />
+    <meta name="theme-color" content="#211712" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ISTORIA" />
+    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:title" content="ISTORIA | 目の前の一枚に、物語が宿る。" />
+    <meta property="og:description" content="見る場所がわかると、絵の見え方が変わる。美術館で使うiPhone向けAI鑑賞ガイド。" />
+    <link rel="icon" type="image/png" href="assets/istoria-icon.png" />
+    <link rel="apple-touch-icon" href="assets/istoria-icon.png" />
+    <title>ISTORIA | 目の前の一枚に、物語が宿る。</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700;800&family=Noto+Serif+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#F6F1E6;
+        --bg-2:#EFE7D6;
+        --paper:#FDFBF4;
+        --ink:#221D14;
+        --ink-2:#5D5543;
+        --ink-3:#8A7F68;
+        --gold:#9C7C2E;
+        --gold-soft:#C2A355;
+        --line:rgba(34,29,20,.16);
+        --line-strong:rgba(34,29,20,.34);
+        --dark:#15120C;
+        --dark-2:#1E1A11;
+        --ivory:#F3EDDD;
+        --ivory-2:#CFC5AB;
+        --shadow:0 18px 50px rgba(28,22,10,.16);
+        --serif-d:"Shippori Mincho","Noto Serif JP",serif;
+        --serif-b:"Noto Serif JP","Shippori Mincho",serif;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#14110B;
+          --bg-2:#1A1710;
+          --paper:#201B12;
+          --ink:#F0E9D8;
+          --ink-2:#BFB49A;
+          --ink-3:#8E846C;
+          --gold:#C6A45C;
+          --gold-soft:#D8BE7E;
+          --line:rgba(240,233,216,.16);
+          --line-strong:rgba(240,233,216,.36);
+          --shadow:0 18px 50px rgba(0,0,0,.5);
+        }
+      }
+      *{box-sizing:border-box}
+      [hidden]{display:none!important}
+      html{scroll-behavior:smooth;scroll-padding-top:80px}
+      @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+      body{
+        margin:0;background:var(--bg);color:var(--ink);
+        font-family:var(--serif-b);font-size:16px;line-height:1.9;
+        -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+        overflow-x:clip;
+      }
+      img,video{display:block;max-width:100%}
+      a{color:inherit}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.75rem}
+      :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+      .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+      .room-no{
+        font-family:var(--serif-b);font-size:.78rem;letter-spacing:.32em;
+        color:var(--gold);font-weight:600;margin:0 0 14px;
+      }
+      .sec-title{
+        font-family:var(--serif-d);font-weight:700;line-height:1.45;
+        font-size:clamp(1.55rem,3.4vw,2.3rem);margin:0 0 18px;letter-spacing:.02em;
+      }
+      .sec-lead{color:var(--ink-2);max-width:40em;margin:0}
+      section{position:relative}
+
+      /* ---------- header ---------- */
+      .site-header{
+        position:fixed;inset:0 0 auto 0;z-index:60;
+        transition:background .35s ease,border-color .35s ease,color .35s ease;
+        color:#F5EFDF;border-bottom:1px solid transparent;
+      }
+      .site-header .bar{
+        max-width:1160px;margin:0 auto;padding:0 24px;height:64px;
+        display:flex;align-items:center;gap:28px;
+      }
+      .brand-lockup{
+        display:inline-flex;align-items:center;gap:11px;flex:none;
+        text-decoration:none;line-height:0;min-height:44px;margin:0;
+      }
+      .brand-icon{width:28px;height:28px;border-radius:22%;flex:none}
+      .brand-word{height:24px;width:auto}
+      .site-header.scrolled .brand-word{filter:brightness(0);opacity:.87}
+      @media (prefers-color-scheme: dark){
+        .site-header.scrolled .brand-word{filter:none;opacity:1}
+      }
+      @media (max-width:720px){
+        .brand-icon{width:26px;height:26px}
+        .brand-word{height:20px}
+      }
+      .site-header nav{display:flex;gap:6px;margin-left:auto}
+      .site-header nav a{
+        text-decoration:none;font-size:.86rem;padding:10px 12px;min-height:44px;
+        display:inline-flex;align-items:center;opacity:.92;
+      }
+      .site-header nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:5px}
+      .header-cta{
+        margin-left:8px;text-decoration:none;font-size:.86rem;font-weight:600;
+        border:1px solid currentColor;padding:9px 18px;min-height:44px;
+        display:inline-flex;align-items:center;letter-spacing:.06em;white-space:nowrap;
+      }
+      .site-header.scrolled{
+        background:color-mix(in srgb, var(--bg) 88%, transparent);
+        -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+        color:var(--ink);border-bottom-color:var(--line);
+      }
+      @media (max-width:720px){
+        .site-header .bar{gap:10px;padding-inline:20px}
+        .site-header nav{display:none}
+        .header-cta{margin-left:auto;padding-inline:12px}
+      }
+
+      /* ---------- hero (scroll-scrubbed video) ---------- */
+      .hero-wrap{height:210vh;background:#0D0B07;position:relative}
+      /* padding-top reserves the fixed header's space (64px bar + 48px
+         clearance) inside the hero itself, so the headline block can
+         never ride up underneath the header — see .hero-inner below */
+      .hero{position:sticky;top:0;height:100svh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;background:#0D0B07;color:#F5EFDF;overflow:hidden;padding-top:112px}
+      .hero-media{position:absolute;inset:0}
+      .hero-progress{
+        position:absolute;right:34px;top:50%;transform:translateY(-50%);z-index:5;
+        width:1px;height:132px;background:rgba(245,239,223,.28);
+      }
+      .hero-progress i{
+        display:block;width:1px;background:#D8BE7E;height:100%;
+        transform:scaleY(0);transform-origin:top center;will-change:transform;
+      }
+      .hero-progress em{
+        position:absolute;left:50%;transform:translateX(-50%);top:-30px;font-style:normal;
+        color:#E9E1CB;font-size:.66rem;letter-spacing:.24em;white-space:nowrap;
+      }
+      .hero-inner:focus-within{opacity:1!important}
+      .hero-media img.hero-poster,.hero-media canvas{
+        position:absolute;inset:0;width:100%;height:100%;
+      }
+      .hero-media img.hero-poster{object-fit:cover}
+      .hero-media canvas{
+        transform:translateZ(0);-webkit-transform:translateZ(0);
+        backface-visibility:hidden;-webkit-backface-visibility:hidden;
+      }
+      .hero-media::after{
+        content:"";position:absolute;inset:0;pointer-events:none;
+        background:linear-gradient(to top,rgba(10,8,4,.82) 0%,rgba(10,8,4,.34) 42%,rgba(10,8,4,.18) 68%,rgba(10,8,4,.42) 100%);
+      }
+      /* tap-to-play fallback: shown only when the browser blocks autoplay,
+         so a video is never left frozen with no way to start it */
+      .video-play-btn{
+        display:none;position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:4;
+        align-items:center;gap:10px;cursor:pointer;
+        background:rgba(13,11,7,.78);color:#F5EFDF;border:1px solid rgba(216,190,126,.85);
+        font-family:var(--serif-b);font-size:.9rem;font-weight:600;letter-spacing:.08em;
+        padding:12px 22px;min-height:48px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+      }
+      .video-play-btn.show{display:inline-flex}
+      .video-play-btn svg{flex:none}
+      .video-play-btn:hover{background:rgba(13,11,7,.92)}
+      .room-video .video-play-btn{top:50%}
+      /* no top padding here: the clearance under the fixed header is
+         owned by .hero's padding-top. The old 120px top padding only
+         inflated this block's height, and on short viewports (e.g. a
+         ~740px-tall laptop window) the flex-end hero overflowed at the
+         top, pushing the headline up into the header row and clipping
+         the room label off-screen. */
+      .hero-inner{position:relative;z-index:2;width:100%;max-width:1160px;margin:0 auto;padding:0 24px}
+      .hero .room-no{color:#D8BE7E}
+      .hero h1{
+        font-family:var(--serif-d);font-weight:800;letter-spacing:.02em;
+        font-size:clamp(1.9rem,5.2vw,3.3rem);line-height:1.5;margin:0 0 20px;max-width:15em;
+        text-shadow:0 2px 30px rgba(0,0,0,.35);
+      }
+      .hero-sub{max-width:34em;margin:0 0 30px;color:#E9E1CB;font-size:clamp(.95rem,1.6vw,1.05rem)}
+      .hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:44px}
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;
+        text-decoration:none;font-family:var(--serif-b);font-weight:600;letter-spacing:.05em;
+        padding:13px 30px;min-height:52px;font-size:.98rem;cursor:pointer;border:1px solid transparent;
+        transition:transform .2s ease,background .2s ease,color .2s ease;
+      }
+      .btn-gold{background:#C6A15B;color:#211712;border-color:#C6A15B}
+      .btn-gold:hover:not(:disabled){background:#D8B773}
+      .btn-ghost{background:transparent;color:#F5EFDF;border-color:rgba(245,239,223,.65)}
+      .btn-ghost:hover{border-color:#F5EFDF;background:rgba(245,239,223,.08)}
+      .hero-foot{
+        position:relative;z-index:2;border-top:1px solid rgba(245,239,223,.28);
+        max-width:1160px;margin:0 auto;width:calc(100% - 48px);
+        display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:20px 0 26px;
+      }
+      /* museum wall label (constant paper look, like a real label) */
+      .wall-label{
+        background:#FBF8EF;color:#262114;padding:20px 22px;max-width:430px;
+        box-shadow:0 10px 34px rgba(0,0,0,.28);border:1px solid #E4DCC8;
+      }
+      .wall-label .wl-artist{font-family:var(--serif-d);font-weight:700;font-size:.95rem;margin:0}
+      .wall-label .wl-title{font-family:var(--serif-d);font-weight:700;font-size:1.28rem;margin:2px 0 8px;line-height:1.5}
+      .wall-label .wl-meta{font-size:.8rem;color:#6B6250;margin:0;line-height:1.8}
+      .wall-label .wl-note{font-size:.78rem;color:#6B6250;margin:10px 0 0;padding-top:10px;border-top:1px solid #E0D8C2;line-height:1.8}
+      .scroll-cue{
+        color:#E9E1CB;font-size:.78rem;letter-spacing:.24em;writing-mode:vertical-rl;
+        display:flex;align-items:center;gap:12px;white-space:nowrap;padding-bottom:4px;
+      }
+      .scroll-cue::after{content:"";width:1px;height:52px;background:linear-gradient(#D8BE7E,transparent)}
+      @media (max-width:720px){
+        .scroll-cue{display:none}
+        /* the progress rail would sit on top of the full-width hero
+           copy on phones; the scroll cue is already hidden there */
+        .hero-progress{display:none}
+        .hero-foot{width:calc(100% - 40px)}
+        .hero{padding-top:100px}
+        .hero-inner{padding:0 20px}
+        .wrap{padding:0 20px}
+        /* keep the whole hero stack inside 100svh on phones, so the
+           room label never rides up under the fixed header */
+        .hero .wall-label .wl-note{display:none}
+        .hero-sub{margin-bottom:20px}
+        .hero-actions{margin-bottom:26px}
+      }
+      /* short viewports (laptop windows ~740-860px tall): compact the
+         hero stack so its total height fits inside 100svh and the whole
+         block stays below the fixed header instead of overflowing over
+         it. The gold room label is dropped entirely in this range: even
+         compacted, it ended up hugging the header's bottom edge with
+         its top half tucked into the header zone, which read as still
+         overlapping. Without the label, the headline's top sits well
+         over 28px below the header (64px) at ~740px-tall windows, and
+         the headline itself is not moved back up. */
+      @media (max-height:860px){
+        .hero .wall-label .wl-note{display:none}
+        .hero h1{margin-bottom:14px}
+        .hero-sub{margin-bottom:18px}
+        .hero-actions{margin-bottom:22px}
+        .hero-foot{padding-top:14px;padding-bottom:18px}
+      }
+      @media (max-height:860px) and (min-width:721px){
+        .hero .room-no{display:none}
+        .hero h1{font-size:clamp(1.8rem,4.2vw,2.7rem);line-height:1.42}
+        .hero-sub{font-size:.95rem;line-height:1.8}
+        .hero .wall-label{padding:14px 18px}
+      }
+      /* very short viewports at phone widths (landscape phones, small
+         windows): same treatment — no label rather than a clipped one */
+      @media (max-height:760px) and (max-width:720px){
+        .hero .room-no{display:none}
+        .hero h1{font-size:1.75rem;line-height:1.45}
+        .hero .wall-label{padding:14px 18px}
+        .hero .wall-label .wl-meta{display:none}
+        .hero-foot{padding-top:10px;padding-bottom:12px}
+      }
+      /* extremely short desktop windows (~540-680px tall, e.g. a
+         half-height browser window): the compacted stack above still
+         overflows the hero there and the headline's first line rides
+         up into the header zone. Shrink the headline further and drop
+         the wall label's meta lines so the whole stack fits inside
+         the hero again. This tier never applies at the ~740px height
+         the layout is tuned for. */
+      @media (max-height:680px) and (min-width:721px){
+        .hero{padding-top:96px}
+        .hero h1{font-size:2.2rem;line-height:1.4;margin-bottom:10px}
+        .hero-sub{
+          font-size:.9rem;line-height:1.75;margin-bottom:14px;
+          display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+        }
+        .hero-actions{margin-bottom:16px}
+        .hero .wall-label .wl-meta{display:none}
+        .hero-foot{padding-top:10px;padding-bottom:12px}
+      }
+
+      @media (max-height:620px), (prefers-reduced-motion: reduce){
+        .hero-wrap{height:auto}
+        .hero{position:relative;height:auto;min-height:100svh;padding-top:82px}
+        .hero-progress,.scroll-cue{display:none}
+      }
+
+      /* ---------- intro ---------- */
+      .intro{padding:110px 0 96px;text-align:center}
+      .intro .statement{
+        font-family:var(--serif-d);font-weight:700;font-size:clamp(1.5rem,3.6vw,2.2rem);
+        line-height:1.6;margin:0 auto 26px;max-width:22em;
+      }
+      .intro p.body{color:var(--ink-2);max-width:38em;margin:0 auto}
+      .intro .pains{
+        display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;margin:44px auto 0;
+        padding-top:30px;border-top:1px solid var(--line);max-width:820px;list-style:none;padding-left:0;
+      }
+      .intro .pains li{font-size:.92rem;color:var(--ink-2)}
+      .intro .pains li::before{content:"—　";color:var(--gold)}
+
+      /* ---------- seurat room: a quiet static exhibit ---------- */
+      .room-art{box-shadow:var(--shadow);background:#0D0B07;line-height:0}
+      .room-art img{width:100%;height:auto}
+
+      /* ---------- socrates room ---------- */
+      .room{padding:110px 0}
+      .room-grid{margin-top:44px}
+      .room-video{box-shadow:var(--shadow);background:#0D0B07;position:relative}
+      .room-video video{width:100%;aspect-ratio:16/9;object-fit:cover;background:#14110B}
+      .room-under{display:grid;grid-template-columns:minmax(0,520px) 1fr;gap:40px;margin-top:26px;align-items:start}
+      .room .wall-label{max-width:none}
+      .room-note{color:var(--ink-2);font-size:.94rem;margin:6px 0 0;max-width:30em}
+      .room-note strong{color:var(--ink);font-family:var(--serif-d)}
+      @media (max-width:860px){ .room-under{grid-template-columns:1fr} }
+
+      /* ---------- features : three museum labels ---------- */
+      .features{background:var(--bg-2);padding:110px 0}
+      .label-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:48px}
+      .museum-label{
+        background:var(--paper);border:1px solid var(--line);padding:30px 28px 26px;
+        display:flex;flex-direction:column;box-shadow:0 6px 22px rgba(28,22,10,.06);
+      }
+      .museum-label .no{font-size:.74rem;letter-spacing:.3em;color:var(--gold);font-weight:700;margin:0 0 16px}
+      .museum-label h3{font-family:var(--serif-d);font-weight:700;font-size:1.3rem;line-height:1.55;margin:0 0 6px}
+      .museum-label .en{font-size:.74rem;letter-spacing:.14em;color:var(--ink-3);margin:0 0 16px}
+      .museum-label p.desc{color:var(--ink-2);font-size:.94rem;margin:0 0 22px}
+      .museum-label .foot{
+        margin-top:auto;padding-top:14px;border-top:1px solid var(--line);
+        font-size:.78rem;color:var(--ink-3);letter-spacing:.03em;
+      }
+      @media (max-width:860px){ .label-grid{grid-template-columns:1fr} }
+
+      /* ---------- story guide demo ---------- */
+      .guide{background:var(--dark);color:var(--ivory);padding:110px 0}
+      .guide .room-no{color:var(--gold-soft)}
+      .guide .sec-lead{color:var(--ivory-2)}
+      .guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;margin-top:44px}
+      .guide-points{list-style:none;margin:0;padding:0}
+      .guide-points li{padding:22px 0;border-top:1px solid rgba(243,237,221,.16)}
+      .guide-points li:last-child{border-bottom:1px solid rgba(243,237,221,.16)}
+      .guide-points h3{font-family:var(--serif-d);font-size:1.18rem;font-weight:700;margin:0 0 6px;line-height:1.55;color:var(--ivory)}
+      .guide-points p{color:var(--ivory-2);font-size:.93rem;margin:0}
+      .guide-points .gp-no{font-size:.72rem;letter-spacing:.3em;color:var(--gold-soft);font-weight:700;margin:0 0 8px}
+      /* guide phone: the real app flow — full-bleed painting, a progress
+         pill on top, and one guide segment at a time in a translucent
+         sheet over the canvas. Sized like a real iPhone (9:19.5) with
+         the height capped through the width, so it can never become
+         the endless stacked column the old mock was. */
+      .gphone{
+        width:min(352px,92vw,40.6svh);aspect-ratio:9/19.5;
+        margin:0 auto;background:#0B0906;border-radius:46px;padding:11px;
+        box-shadow:0 24px 60px rgba(0,0,0,.5);border:1px solid rgba(243,237,221,.18);
+      }
+      .gphone-screen{position:relative;border-radius:36px;overflow:hidden;height:100%;background:#171208;color:#F3EDDD}
+      .gpaint{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+      .gshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,rgba(12,9,4,.42),transparent 24%,transparent 52%,rgba(12,9,4,.38) 78%,rgba(12,9,4,.62))}
+      .gtop{position:absolute;top:14px;left:0;right:0;display:flex;justify-content:center;z-index:3}
+      .gpill{
+        background:rgba(23,18,11,.55);border:1px solid rgba(243,237,221,.28);border-radius:999px;
+        -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+        color:#F5EFDF;font-size:.8rem;letter-spacing:.22em;padding:7px 18px 7px 20px;line-height:1.4;
+      }
+      .gclose{
+        position:absolute;top:12px;right:12px;z-index:3;width:34px;height:34px;border-radius:50%;
+        background:rgba(23,18,11,.55);border:1px solid rgba(243,237,221,.28);
+        -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+        color:#F5EFDF;display:flex;align-items:center;justify-content:center;font-size:1rem;line-height:1;
+      }
+      .gsheet{
+        position:absolute;left:10px;right:10px;bottom:10px;z-index:3;
+        background:rgba(27,21,13,.74);border:1px solid rgba(243,237,221,.22);border-radius:24px;
+        -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+        box-shadow:0 14px 36px rgba(0,0,0,.38);padding:8px 18px 12px;
+        transition:transform .38s cubic-bezier(.32,.72,0,1);
+        will-change:transform;
+      }
+      .gsheet.dragging{transition:none}
+      /* drag handle (grabber) — Pointer Events target; touch-action:none
+         keeps the page from scrolling while the sheet is dragged */
+      .ghandle{
+        display:flex;align-items:center;justify-content:center;
+        min-height:36px;padding:4px 0 8px;margin:0 -8px 2px;
+        cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent;
+        border-radius:12px;user-select:none;-webkit-user-select:none;
+      }
+      .ghandle:active{cursor:grabbing}
+      .ghandle:focus-visible{outline:2px solid #E6CB85;outline-offset:2px}
+      .ghandle-bar{
+        display:block;width:42px;height:4.5px;border-radius:999px;
+        background:rgba(243,237,221,.62);pointer-events:none;
+        transition:background .2s ease,width .2s ease;
+      }
+      .ghandle:hover .ghandle-bar{background:#E6CB85}
+      .gsheet.drag-disabled .ghandle{cursor:default;opacity:.45}
+      .gsheet.drag-disabled .ghandle:active{cursor:default}
+      /* fully collapsed state: the sheet slides down past the bottom
+         edge of the phone screen and disappears entirely — there is no
+         minimized one-line state. The painting is then visible
+         full-screen, and only the small floating reopen button
+         (.greopen below) remains on it. */
+      .gsheet.is-collapsed{
+        transform:translateY(calc(100% + 26px));
+        visibility:hidden;pointer-events:none;
+        transition:transform .38s cubic-bezier(.32,.72,0,1),visibility 0s linear .38s;
+      }
+      .gphone-screen:has(.gsheet.is-collapsed) .gpaint{object-fit:contain;object-position:center}
+      .gphone-screen:has(.gsheet.is-collapsed) .gshade{visibility:hidden}
+      /* floating reopen button: the only thing left on the painting
+         while the sheet is fully collapsed */
+      .greopen{
+        position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;
+        display:inline-flex;align-items:center;gap:7px;cursor:pointer;min-height:44px;
+        background:rgba(23,18,11,.62);border:1px solid rgba(243,237,221,.32);border-radius:999px;
+        -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+        color:#F5EFDF;font-family:var(--serif-b);font-size:.82rem;font-weight:600;letter-spacing:.06em;
+        padding:9px 18px;box-shadow:0 10px 26px rgba(0,0,0,.35);white-space:nowrap;
+      }
+      .greopen[hidden]{display:none}
+      .greopen:hover{border-color:#E6CB85}
+      .gview{display:none}
+      .gview.on{display:block;animation:gfade .38s ease}
+      @keyframes gfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+      .gaze{display:block;color:#E6CB85;font-size:.84rem;font-weight:700;letter-spacing:.03em;line-height:1.6;margin:0 0 6px}
+      .gbody{font-size:.87rem;line-height:1.85;margin:0;color:#F5EFDF;min-height:6.4em}
+      .gbtns{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+      .gqbtn{
+        background:none;border:none;color:#E9E1CB;font-family:var(--serif-b);font-size:.84rem;
+        padding:10px 6px;cursor:pointer;min-height:44px;letter-spacing:.04em;
+      }
+      .gqbtn:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+      .gnext{
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:44px;
+        background:rgba(243,237,221,.13);border:1px solid rgba(216,190,126,.75);border-radius:999px;
+        color:#FFF6E0;font-family:var(--serif-b);font-weight:700;font-size:.88rem;letter-spacing:.05em;padding:10px 20px;
+      }
+      .gnext:hover{background:rgba(216,190,126,.28)}
+      .gnext .arr{color:#E6CB85}
+      .gsave-t{font-family:var(--serif-d);font-weight:700;font-size:1rem;margin:0 0 6px;color:#FFF6E0;line-height:1.6}
+      .gsave-btns{display:flex;gap:10px;margin-top:12px}
+      .gsave-yes{
+        flex:1;background:#C6A45C;border:1px solid #C6A45C;color:#241B08;font-family:var(--serif-b);
+        font-weight:700;font-size:.9rem;padding:12px;border-radius:999px;cursor:pointer;min-height:48px;
+      }
+      .gsave-yes:hover{background:#D8BE7E}
+      .gsave-no{
+        flex:1;background:transparent;border:1px solid rgba(243,237,221,.4);color:#E9E1CB;font-family:var(--serif-b);
+        font-size:.9rem;padding:12px;border-radius:999px;cursor:pointer;min-height:48px;
+      }
+      .gsave-no:hover{border-color:#F3EDDD}
+      .gdone-ic{width:44px;height:44px;border-radius:50%;border:1.5px solid #C6A45C;display:flex;align-items:center;justify-content:center;margin:2px 0 10px}
+      .gqa-chips{display:flex;flex-direction:column;gap:8px;margin:2px 0 10px}
+      .gqchip{
+        text-align:left;background:rgba(243,237,221,.09);border:1px solid rgba(243,237,221,.3);color:#F5EFDF;
+        font-family:var(--serif-b);font-size:.82rem;line-height:1.6;padding:9px 13px;border-radius:14px;cursor:pointer;min-height:44px;
+      }
+      .gqchip:hover{border-color:#C6A45C}
+      .gqa-a{font-size:.85rem;line-height:1.85;margin:0 0 4px;color:#F5EFDF}
+      .gqa-a .who{display:block;font-size:.64rem;letter-spacing:.16em;color:#E6CB85;font-weight:700;margin-bottom:2px}
+      @media (prefers-reduced-motion: reduce){
+        .gview.on{animation:none}
+        .gsheet,.gsheet.is-collapsed{transition:none}
+      }
+      @media (max-width:860px){ .guide-grid{grid-template-columns:1fr} }
+
+      /* ---------- how it works + phone ---------- */
+      .how{padding:110px 0}
+      .how-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center;margin-top:10px}
+      .steps{list-style:none;margin:36px 0 0;padding:0}
+      .steps li{display:grid;grid-template-columns:74px 1fr;gap:20px;padding:28px 0;border-top:1px solid var(--line)}
+      .steps li:last-child{border-bottom:1px solid var(--line)}
+      .steps .num{font-family:var(--serif-d);font-style:italic;font-weight:600;font-size:2rem;color:var(--gold);line-height:1.2}
+      .steps h3{font-family:var(--serif-d);font-size:1.28rem;font-weight:700;margin:0 0 8px;line-height:1.5}
+      .steps p{color:var(--ink-2);font-size:.94rem;margin:0}
+      .phone{
+        width:min(320px,86vw);margin:0 auto;background:#111009;border-radius:44px;padding:12px;
+        box-shadow:var(--shadow);border:1px solid rgba(0,0,0,.4);
+      }
+      .phone-screen{background:#FAF6EC;color:#262114;border-radius:34px;overflow:hidden;min-height:600px;display:flex;flex-direction:column}
+      .phone-status{display:flex;justify-content:space-between;padding:14px 22px 4px;font-size:.68rem;color:#8A7F68;letter-spacing:.08em}
+      .phone-head{padding:8px 20px 12px}
+      .phone-head .app{font-family:var(--serif-d);font-weight:800;font-size:1.15rem;letter-spacing:.06em;margin:0}
+      .phone-search{margin:2px 20px 14px;background:#EFE9DA;border-radius:999px;padding:9px 16px;font-size:.78rem;color:#8A7F68}
+      .phone-group{padding:0 20px;font-size:.72rem;letter-spacing:.14em;color:#9C7C2E;font-weight:700;margin:4px 0 8px}
+      .phone-row{display:flex;gap:12px;padding:10px 20px;align-items:center;border-top:1px solid #EAE3D0}
+      .phone-row img{width:56px;height:56px;object-fit:cover;flex:none}
+      .phone-row .t{font-family:var(--serif-d);font-weight:700;font-size:.88rem;line-height:1.45;margin:0}
+      .phone-row .m{font-size:.72rem;color:#8A7F68;margin:0;line-height:1.6}
+      .phone-row .badge{margin-left:auto;flex:none;font-size:.66rem;background:#9C7C2E;color:#FFF9EA;padding:3px 9px;border-radius:999px;letter-spacing:.06em}
+      .phone-tabs{margin-top:auto;display:flex;border-top:1px solid #EAE3D0;background:#FDFBF4}
+      .phone-tabs span{flex:1;text-align:center;padding:12px 4px 16px;font-size:.68rem;color:#8A7F68;letter-spacing:.06em}
+      .phone-tabs span.on{color:#262114;font-weight:700}
+      .phone-tabs{align-items:center}
+      .phone-tabs span.scan{flex:none;width:48px;height:48px;margin:2px 8px;padding:0;border-radius:50%;background:#9C7C2E;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(28,22,10,.25)}
+      @media (max-width:860px){ .how-grid{grid-template-columns:1fr} }
+
+      /* ---------- cta ---------- */
+      .cta{padding:110px 0 120px}
+      .cta-frame{border:1px solid var(--line-strong);padding:clamp(34px,6vw,64px);text-align:center;position:relative}
+      .cta-frame::before{content:"";position:absolute;inset:8px;border:1px solid var(--line);pointer-events:none}
+      .cta-frame h2{font-family:var(--serif-d);font-weight:800;font-size:clamp(1.6rem,3.8vw,2.4rem);line-height:1.55;margin:0 0 16px}
+      .cta-frame p.lead{color:var(--ink-2);max-width:36em;margin:0 auto 30px}
+      .cta-form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+      .cta-form input{
+        width:min(340px,100%);border:1px solid var(--line-strong);background:var(--paper);color:var(--ink);
+        padding:13px 18px;font-family:var(--serif-b);font-size:1rem;min-height:52px;
+      }
+      .cta-form button:disabled{cursor:wait;opacity:.65}
+      .cta-status{max-width:36em;margin:14px auto 0;color:var(--ink);font-weight:700;min-height:1.9em}
+      .cta-privacy{margin:12px auto 0;font-size:.82rem;color:var(--ink-2);line-height:1.8}
+      @media (max-width:380px){
+        .gsheet{padding-inline:10px}
+        .gbtns button{letter-spacing:0}
+        .steps li{grid-template-columns:38px 1fr;gap:12px}
+      }
+      /* ---------- footer ---------- */
+      footer{background:var(--dark);color:var(--ivory-2);padding:64px 0 46px;font-size:.82rem}
+      footer .wordmark{color:var(--ivory)}
+      footer .cols{display:grid;grid-template-columns:1fr 1.4fr;gap:36px}
+      footer h4{color:var(--ivory);font-family:var(--serif-d);font-size:.86rem;letter-spacing:.14em;margin:0 0 12px}
+      footer p{margin:0 0 10px;line-height:2}
+      footer .fine{border-top:1px solid rgba(243,237,221,.16);margin-top:36px;padding-top:20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+      @media (max-width:720px){ footer .cols{grid-template-columns:1fr} }
+      .reveal{opacity:1;transform:none}
+    </style>
+  </head>
+  <body>
+    <header class="site-header" id="siteHeader">
+      <div class="bar">
+        <a class="brand-lockup" href="#top"><img class="brand-icon" src="assets/istoria-icon.png" alt="" width="512" height="512" /><img class="brand-word" src="assets/istoria-wordmark.png" alt="ISTORIA" width="1213" height="230" /></a>
+        <nav aria-label="ページ内案内">
+          <a href="#guide">物語ガイド</a>
+          <a href="#features">特徴</a>
+          <a href="#how">使い方</a>
+        </nav>
+        <a class="header-cta" href="#cta">事前登録</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- ===== Hero / 第1展示室：スクロールで絵の中へ ===== -->
+      <div class="hero-wrap" id="heroWrap">
+      <section class="hero" aria-label="第1展示室 アテナイの学堂">
+        <div class="hero-media">
+          <img class="hero-poster" src="assets/athens-v2-poster.jpg" alt="" width="1920" height="1080" fetchpriority="high" />
+          <canvas id="heroCanvas" role="img" aria-label="美術館の壁に掛かったラファエロ《アテナイの学堂》へ、スクロールに合わせて額縁を抜けてプラトンとアリストテレスまで近づいていく映像（スクロール連動）"></canvas>
+        </div>
+        <div class="hero-progress" aria-hidden="true"><em>SCROLL</em><i id="heroBar"></i></div>
+        <div class="hero-inner" id="heroInner">
+          <p class="room-no">第 1 展示室</p>
+          <h1>目の前の一枚に、<br />物語が宿る。</h1>
+          <p class="hero-sub">作品の前に立つと、AIがその絵の物語を、見る順番つきで案内してくれる。「まず全体を眺めてください」「次に、背後の丸い鏡を見てください」——視線の歩き方を教えてくれるから、同じ一枚が、まったく違って見えてくる。気になったことは、その場で質問もできます。</p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="#cta">事前登録する</a>
+            <a class="btn btn-ghost" href="#guide">物語ガイドを体験する</a>
+          </div>
+        </div>
+        <div class="hero-foot" id="heroFoot">
+          <div class="wall-label">
+            <p class="wl-artist">ラファエロ・サンティ（1483–1520）</p>
+            <p class="wl-title">《アテナイの学堂》</p>
+            <p class="wl-meta">1509–1511年　フレスコ　500 × 770 cm<br />バチカン宮殿、バチカン市国</p>
+            <p class="wl-note">中央のプラトンとアリストテレスを中心に、古代の哲学者たちが集う。ルネサンスの知の殿堂を描いたフレスコ画。</p>
+          </div>
+          <p class="scroll-cue">スクロールで、絵の中へ</p>
+        </div>
+      </section>
+      </div>
+
+
+      <!-- ===== 導入 ===== -->
+      <section class="intro">
+        <div class="wrap">
+          <p class="statement">有名な絵の前で、<br />立ち尽くしたことはありませんか。</p>
+          <p class="body">「すごい」とは思う。でも、何が描かれているのか、どこを見ればいいのかが分からないまま、次の展示室へ進んでしまう。音声ガイドは順番も速さも決まっていて、自分のペースでは見られない。イストリアは、作品の前にいる、その瞬間のためのアプリです。絵を特定すると物語ガイドが始まり、見る順番を案内しながら解説が流れ、気になったことはその場で聞ける。鑑賞のあとは、作品がコレクションカードとして残ります。</p>
+          <ul class="pains">
+            <li>名画の前でも「どこを見るか」が分からない</li>
+            <li>音声ガイドは順番も速さも合わない</li>
+            <li>撮った写真は、結局見返されない</li>
+          </ul>
+        </div>
+      </section>
+
+
+      <!-- ===== 物語ガイド体験 ===== -->
+      <section class="guide" id="guide">
+        <div class="wrap">
+          <p class="room-no">物語ガイド</p>
+          <h2 class="sec-title">ガイドは、あなたの<br />視線を振り付けする。</h2>
+          <p class="sec-lead">解説は、作品の前にいるあなたに合わせて流れます。まず物語の入口になる「仕掛け」を伝え、次に見るべき場所を順番に指し示し、描き方の分析、正直な留保、そして最後にあなたへの問いかけで閉じる。読み終わる頃には、絵の見え方が変わっています。</p>
+          <div class="guide-grid">
+            <ul class="guide-points">
+              <li>
+                <p class="gp-no">GUIDE — 01</p>
+                <h3>フック：ただの肖像画ではない</h3>
+                <p>物語は、出来事そのものではなく、画家が仕掛けた意味に宿ります。部屋の小物ひとつひとつに理由がある絵は、「何が描かれているか」ではなく「なぜここに置かれているか」から入るから、解説が暗記ではなく物語になります。</p>
+              </li>
+              <li>
+                <p class="gp-no">GUIDE — 02</p>
+                <h3>視線誘導：次に、ここを見てください</h3>
+                <p>解説はストリーミングで届き、段落ごとに「次に見る場所」を促します。本物は目の前にあります。だから必要なのは拡大ではなく、目の運び方です。あなたのペースで読み進められます。</p>
+              </li>
+              <li>
+                <p class="gp-no">GUIDE — 03</p>
+                <h3>留保と、問いかけ</h3>
+                <p>解釈が割れる点は、割れていると正直に伝えます。最後は「あなたはどう見るか」という問いかけで閉じ、気になったことはその場で質問できます。ガイドは一方通行ではありません。</p>
+              </li>
+            </ul>
+                        <div class="gphone" aria-label="物語ガイドの体験モック（実機と同じ流れ）">
+              <div class="gphone-screen">
+                <img class="gpaint" src="assets/arnolfini.jpg" alt="ヤン・ファン・エイク《アルノルフィーニ夫妻像》" width="2048" height="2802" />
+                <div class="gshade" aria-hidden="true"></div>
+                <div class="gtop"><span class="gpill" id="gPill">1 / 7</span></div>
+                <span class="gclose" aria-hidden="true">×</span>
+                <div class="gsheet" id="gSheet">
+                  <div class="ghandle" id="gHandle" role="button" tabindex="0" aria-expanded="true" aria-label="解説を畳む" title="下へドラッグ／タップで完全に畳む"><span class="ghandle-bar" aria-hidden="true"></span></div>
+                  <div class="gview gseg on">
+                    <p class="gaze">まず、全体を眺めてください</p>
+                    <p class="gbody">一見、静かな夫婦の肖像画。でもこの部屋にある物は、どれも偶然ではありません。手の重なりから足元の小物まで、すべてが「結婚の記録」として意味を持たせて描かれています。</p>
+                    <div class="gbtns"><button type="button" class="gqbtn" data-gqa-open>質問する</button><button type="button" class="gnext" data-gnext>次へ <span class="arr" aria-hidden="true">→</span></button></div>
+                  </div>
+                  <div class="gview gseg">
+                    <p class="gaze">次に、中央で重なる2人の手を見てください</p>
+                    <p class="gbody">夫の右手に、妻の手がそっと重なっています。もう一方の手は挙げられ、誓いを立てるポーズ。これは結婚の誓約の瞬間を捉えた構図だと言われます。</p>
+                    <div class="gbtns"><button type="button" class="gqbtn" data-gqa-open>質問する</button><button type="button" class="gnext" data-gnext>次へ <span class="arr" aria-hidden="true">→</span></button></div>
+                  </div>
+                  <div class="gview gseg">
+                    <p class="gaze">次に、足元の小さな犬を見てください</p>
+                    <p class="gbody">夫妻の足元にいる小犬は、忠実と夫婦の絆の象徴。グリフォン系のこの犬種は当時、富める者の証でもありました。細部まで意味が仕掛けられています。</p>
+                    <div class="gbtns"><button type="button" class="gqbtn" data-gqa-open>質問する</button><button type="button" class="gnext" data-gnext>次へ <span class="arr" aria-hidden="true">→</span></button></div>
+                  </div>
+                  <div class="gview gseg">
+                    <p class="gaze">次に、脱いで置かれた靴を見てください</p>
+                    <p class="gbody">手前に脱ぎ捨てられた靴。室内なのに裸足なのは、ここが「聖なる場」であることを示す印だと解釈されます。日常の部屋が、儀式の空間に変わっています。</p>
+                    <div class="gbtns"><button type="button" class="gqbtn" data-gqa-open>質問する</button><button type="button" class="gnext" data-gnext>次へ <span class="arr" aria-hidden="true">→</span></button></div>
+                  </div>
+                  <div class="gview gseg">
+                    <p class="gaze">次に、背後の丸い鏡を見てください</p>
+                    <p class="gbody">壁の凸面鏡には、部屋に入ってくる2人の人物が映り込んでいます——この場の目撃者です。鏡の縁には、キリスト受難の場面が細密画でぐるりと並びます。</p>
+                    <div class="gbtns"><button type="button" class="gqbtn" data-gqa-open>質問する</button><button type="button" class="gnext" data-gnext>次へ <span class="arr" aria-hidden="true">→</span></button></div>
+                  </div>
+                  <div class="gview gseg">
+                    <p class="gaze">最後に、鏡の上の署名を見てください</p>
+                    <p class="gbody">鏡の上の壁には「ヤン・ファン・エイク、ここにありき 1434」と書かれています。画家は制作者としてではなく、この場に居合わせた証人として署名したのです。</p>
+                    <div class="gbtns"><button type="button" class="gqbtn" data-gqa-open>質問する</button><button type="button" class="gnext" data-gnext>次へ <span class="arr" aria-hidden="true">→</span></button></div>
+                  </div>
+                  <div class="gview gseg">
+                    <p class="gaze">最後に、問いかけます</p>
+                    <p class="gbody">実はこの絵、結婚式なのか婚約なのか、亡き妻への追悼なのか、今も研究者の間で論争が続いています。確かな答えはありません。あなたは、この静かな部屋にどんな物語を読みますか。</p>
+                    <div class="gbtns"><button type="button" class="gqbtn" data-gqa-open>質問する</button><button type="button" class="gnext" data-gnext>ガイドを終える</button></div>
+                  </div>
+                  <div class="gview" id="gSave">
+                    <p class="gsave-t">ガイドはここまでです</p>
+                    <p class="gbody">この作品を、コレクションに保存しますか？<br />ガイドで辿った視線の順路も、一緒に残ります。</p>
+                    <div class="gsave-btns"><button type="button" class="gsave-yes" id="gSaveYes">保存する</button><button type="button" class="gsave-no" id="gSaveNo">保存しない</button></div>
+                  </div>
+                  <div class="gview" id="gDone">
+                    <div class="gdone-ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10.5l4.2 4.2L16.5 6" fill="none" stroke="#C6A45C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                    <p class="gsave-t" id="gDoneT">コレクションに保存しました</p>
+                    <p class="gbody" id="gDoneB">《アルノルフィーニ夫妻像》<br />ナショナル・ギャラリー、ロンドン ・ ガイドの記録つき</p>
+                    <div class="gbtns" style="justify-content:flex-end"><button type="button" class="gnext" id="gRestart">もう一度見る</button></div>
+                  </div>
+                  <div class="gview" id="gQa">
+                    <p class="gaze">質問する</p>
+                    <div class="gqa-chips">
+                      <button type="button" class="gqchip" data-a="名前は伝わっていません。結婚の立会人と考えられ、うち1人は画家自身ではないかとも言われます。姿の見えないはずの証人を描き込むことで、絵そのものが結婚の証書になった、という解釈が有名です。">鏡に映る2人は誰？</button>
+                      <button type="button" class="gqchip" data-a="よくある誤解です。妊娠ではなく、当時の流行のドレスの膨らみと、布を手前に集める仕草を描いたものとされています。象徴の多い絵だからこそ、見たままの推測が裏切られる好例です。">奥さんは妊娠しているの？</button>
+                    </div>
+                    <p class="gqa-a" id="gQaA" hidden><span class="who">物語ガイド</span><span id="gQaAText"></span></p>
+                    <div class="gbtns"><button type="button" class="gqbtn" id="gQaBack">← ガイドに戻る</button></div>
+                  </div>
+                </div>
+                <button type="button" class="greopen" id="gReopen" hidden=""><svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 6.5L6 2l4.5 4.5" fill="none" stroke="#E6CB85" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>ガイドを表示</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+            <!-- ===== 第2展示室 グランド・ジャット島 ===== -->
+      <section class="room" id="room-seurat">
+        <div class="wrap">
+          <p class="room-no">第 2 展示室</p>
+          <h2 class="sec-title">無数の点が、<br />午後の風景になる。</h2>
+          <p class="sec-lead">セーヌ川の中州で、日曜の午後を過ごすパリの人々。スーラが2年をかけて描いたこの大作は、離れて見れば穏やかな風景、近づいて見れば色の点の集まりです。まずは全体を、静かに眺めてください。</p>
+          <div class="room-grid">
+            <figure class="room-art" style="margin:0">
+              <img src="assets/seurat-grande-jatte.jpg" srcset="assets/seurat-grande-jatte-1280.jpg 1280w, assets/seurat-grande-jatte.jpg 1920w" sizes="(max-width:1160px) 94vw, 1112px" decoding="async" alt="ジョルジュ・スーラ《グランド・ジャット島の日曜日の午後》— セーヌ川のほとりで日曜の午後を過ごす人々" width="1920" height="1278" />
+            </figure>
+            <div class="room-under">
+              <div class="wall-label">
+                <p class="wl-artist">ジョルジュ・スーラ（1859–1891）</p>
+                <p class="wl-title">《グランド・ジャット島の日曜日の午後》</p>
+                <p class="wl-meta">1884–1886年　油彩、カンヴァス　207.6 × 308 cm<br />シカゴ美術館</p>
+                <p class="wl-note">色をパレットで混ぜず、純色の小さな点を並べて置き、見る人の目の中で混ざらせる「点描」で描かれた、新印象派を代表する一枚です。</p>
+              </div>
+              <p class="room-note"><strong>離れれば風景、寄れば点。</strong><br />見る距離で姿が変わるこの絵は、イストリアのガイドが大切にする「見る順番」そのものです。全体から細部へと目を運ぶ体験を、作品の前でガイドが案内します。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+<!-- ===== 第3展示室 ソクラテス ===== -->
+      <section class="room" id="room-socrates">
+        <div class="wrap">
+          <p class="room-no">第 3 展示室</p>
+          <h2 class="sec-title">物語と一緒に、<br />見返せるコレクション。</h2>
+          <p class="sec-lead">保存したカードは、美術館と展示ごとに自動でまとまります。ガイドで辿った視線の順路も一緒に残るから、あの特別展の部屋をもう一度歩くように、鑑賞の順路ごと辿れる。それが、このアプリの「図録」のかたちです。</p>
+          <div class="room-grid">
+            <figure class="room-video" style="margin:0">
+              <video id="socratesVideo" muted playsinline controls preload="none" poster="assets/socrates-poster.jpg" disablepictureinpicture disableremoteplayback aria-label="ダヴィッド《ソクラテスの死》へ静かに近づいていく映像（1回のみ再生）">
+                <source src="assets/socrates-zoom.mp4" type="video/mp4" />
+              </video>
+              <button type="button" class="video-play-btn" id="socratesPlayBtn" aria-label="ソクラテスの映像を再生する">
+                <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.5v13l12-6.5z" fill="#D8BE7E"/></svg>
+                映像を再生
+              </button>
+            </figure>
+            <div class="room-under">
+              <div class="wall-label">
+                <p class="wl-artist">ジャック＝ルイ・ダヴィッド（1748–1825）</p>
+                <p class="wl-title">《ソクラテスの死》</p>
+                <p class="wl-meta">1787年　油彩、カンヴァス　129.5 × 196.2 cm<br />メトロポリタン美術館、ニューヨーク</p>
+                <p class="wl-note">毒杯を差し出されてもなお説き続けるソクラテスと、嘆く弟子たち。新古典主義を代表する、死と信念の場面。</p>
+              </div>
+              <p class="room-note"><strong>順路のままに、並ぶ。</strong><br />コレクションの中では、作品カードが鑑賞した順序と展示室のまとまりを保ったまま並びます。カードを開けば、その作品の物語ガイドをもう一度読むこともできます。壁のラベルを読むようにカードを辿れば、その日の鑑賞がそのまま蘇ります。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 特徴：3枚のラベル ===== -->
+      <section class="features" id="features">
+        <div class="wrap">
+          <p class="room-no">特徴</p>
+          <h2 class="sec-title">物語ガイドを、<br />正確な特定が支える。</h2>
+          <p class="sec-lead">ガイドの面白さは、作品を間違えないことから始まります。目の前の鑑賞を豊かにする物語ガイドと、それを支える特定と記録の仕組みです。</p>
+          <div class="label-grid">
+            <article class="museum-label">
+              <p class="no">LABEL — 01</p>
+              <h3>物語ガイド</h3>
+              <p class="en">AI STORY GUIDE</p>
+              <p class="desc">作品の背景・物語・見どころを、見る順番つきで案内します。フック、視線誘導、描き方の分析、史実と演出の留保、最後の問いかけ——解説はストリーミングで流れ、気になったことはその場で質問できます。</p>
+              <p class="foot">核 — 視線誘導つきストーリー解説 ／ 質問対応</p>
+            </article>
+            <article class="museum-label">
+              <p class="no">LABEL — 02</p>
+              <h3>ラベルOCRの正確さ</h3>
+              <p class="en">LABEL OCR FIRST</p>
+              <p class="desc">特定の主軸は、画像ではなく文字です。作品の横のキャプションを読み取り、作品名・作者・制作年・技法・所蔵へ分解。日本の美術館の統一された書式だからこそ出せる精度で、画像識別は補助に徹します。ガイドが始まるのは、確信の持てる作品だけです。</p>
+              <p class="foot">主軸 — ラベルOCR　／　補助 — 画像識別</p>
+            </article>
+            <article class="museum-label">
+              <p class="no">LABEL — 03</p>
+              <h3>検索できるコレクション</h3>
+              <p class="en">SEARCHABLE COLLECTION</p>
+              <p class="desc">鑑賞した作品は、美術館のラベルのようなカードで保存されます。作品名・作者・美術館・展示名で横断検索でき、ガイドで辿った順路も一緒に残るから、「あの展覧会で見た、あの絵」が数秒で見つかります。</p>
+              <p class="foot">検索 — 作品名 ／ 作者 ／ 美術館 ／ 展示名</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ===== 使い方 ===== -->
+      <section class="how" id="how">
+        <div class="wrap">
+          <p class="room-no">使い方</p>
+          <h2 class="sec-title">撮れば、物語が始まる。<br />あとは、見るだけ。</h2>
+          <div class="how-grid">
+            <div>
+              <p class="sec-lead">あなたの仕事は「確認」だけ。特定が済めば物語ガイドが始まるので、あとは目の前の作品に集中できます。</p>
+              <ol class="steps">
+                <li>
+                  <span class="num">01</span>
+                  <div>
+                    <h3>撮る</h3>
+                    <p>美術館で、作品とその横のラベルをいつも通りに撮るだけ。アプリ内カメラでも、普段のカメラアプリでも構いません。位置情報と日時から、美術館と鑑賞日は自動で推定されます。</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="num">02</span>
+                  <div>
+                    <h3>特定する</h3>
+                    <p>ラベルOCRを主軸に作品を特定します。確信が持てればそのまま確定。持てないときは、その場で候補カードを最大3件並べます。見比べて選ぶか、手入力で補えば、その場で特定が完了します。</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="num">03</span>
+                  <div>
+                    <h3>物語が始まる</h3>
+                    <p>特定できた作品にだけ、物語ガイドが始まります。解説がストリーミングで流れ、「次にここを見てください」と視線を案内。気になったことは、その場で質問できます。</p>
+                  </div>
+                </li>
+                <li>
+                  <span class="num">04</span>
+                  <div>
+                    <h3>コレクションに残る</h3>
+                    <p>鑑賞した作品はラベル風のカードで保存され、美術館・展示ごとに並びます。ガイドの記録も一緒に残る、検索できるコレクションに。機種変更でも失われないよう、クラウドにバックアップされます。</p>
+                  </div>
+                </li>
+              </ol>
+            </div>
+            <div class="phone" aria-label="コレクション画面のモック">
+              <div class="phone-screen">
+                <div class="phone-status"><span>9:41</span><span>ISTORIA</span></div>
+                <div class="phone-head"><p class="app">コレクション</p></div>
+                <p class="phone-search">作品名・作者・美術館で検索</p>
+                <p class="phone-group">マウリッツハイス美術館 — 2026.11.08</p>
+                <div class="phone-row">
+                  <img src="assets/cand-pearl.jpg" alt="真珠の耳飾りの少女の部分" />
+                  <div><p class="t">真珠の耳飾りの少女</p><p class="m">フェルメール ・ 1665年頃</p></div>
+                  <span class="badge">ラベルOCR</span>
+                </div>
+                <p class="phone-group">バチカン宮殿 — 2026.11.09</p>
+                <div class="phone-row">
+                  <img src="assets/cand-athens.jpg" alt="アテナイの学堂の部分" />
+                  <div><p class="t">アテナイの学堂</p><p class="m">ラファエロ ・ 1509–1511年</p></div>
+                  <span class="badge">ラベルOCR</span>
+                </div>
+                <div class="phone-row">
+                  <img src="assets/cand-socrates.jpg" alt="ソクラテスの死の部分" />
+                  <div><p class="t">ソクラテスの死</p><p class="m">ダヴィッド ・ 1787年</p></div>
+                </div>
+                <div class="phone-tabs">
+                  <span class="on">コレクション</span>
+                  <span class="scan"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h2.2l1.6-2.4h8.4L17.8 8H20a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="#FFF9EA" stroke-width="1.8"/><circle cx="12" cy="14" r="3.6" fill="none" stroke="#FFF9EA" stroke-width="1.8"/></svg></span>
+                  <span>設定</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== CTA ===== -->
+      <section class="cta" id="cta">
+        <div class="wrap">
+          <div class="cta-frame">
+            <p class="room-no" style="text-align:center">事前登録</p>
+            <h2>次に美術館へ行く日が、<br />待ち遠しくなります。</h2>
+            <p class="lead">イストリアは現在開発中です。メールアドレスを登録しておくと、リリースの際にいち早くご案内します。あなたの最初の物語ガイドは、目の前の一枚から始まります。</p>
+            <form class="cta-form" id="ctaForm" action="/api/waitlist" method="post">
+              <input type="email" id="ctaEmail" name="email" placeholder="メールアドレス" aria-label="メールアドレス" aria-describedby="ctaPrivacy" autocomplete="email" maxlength="254" required />
+              <div hidden><label>ウェブサイト <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+              <button type="submit" class="btn btn-gold" id="ctaSubmit" disabled>事前登録する</button>
+            </form>
+            <p class="cta-status" id="ctaStatus" role="status"></p>
+            <p class="cta-privacy" id="ctaPrivacy">登録したメールアドレスは、ISTORIAの配信開始のお知らせに使います。</p>
+            <noscript><p class="cta-privacy">事前登録にはJavaScriptを有効にしてください。</p></noscript>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="cols">
+          <div>
+            <p class="brand-lockup"><img class="brand-icon" src="assets/istoria-icon.png" alt="" width="512" height="512" /><img class="brand-word" src="assets/istoria-wordmark.png" alt="ISTORIA" width="1213" height="230" /></p>
+            <p style="margin-top:14px">「イストリア」は、ルネサンスの画論で物語性のある構図を指す言葉から名づけました。</p>
+          </div>
+          <div>
+            <h4>出典・クレジット</h4>
+            <p>掲載した絵画はいずれもパブリックドメインです。画像出典：Wikimedia Commons — ラファエロ《アテナイの学堂》、ヤン・ファン・エイク《アルノルフィーニ夫妻像》（ナショナル・ギャラリー、ロンドン）、ジョルジュ・スーラ《グランド・ジャット島の日曜日の午後》（シカゴ美術館）、ジャック＝ルイ・ダヴィッド《ソクラテスの死》（メトロポリタン美術館、ニューヨーク）。</p>
+          </div>
+        </div>
+        <div class="fine">
+          <span>© 2026 ISTORIA</span>
+          <span>Landing page mock</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      (() => {
+        const header = document.getElementById("siteHeader");
+        const heroWrap = document.getElementById("heroWrap");
+        const hero = heroWrap.querySelector(".hero");
+        const heroCanvas = document.getElementById("heroCanvas");
+        const heroContext = heroCanvas.getContext("2d");
+        const heroInner = document.getElementById("heroInner");
+        const heroFoot = document.getElementById("heroFoot");
+        const heroBar = document.getElementById("heroBar");
+        const staticHero = window.matchMedia("(prefers-reduced-motion: reduce), (max-height: 620px)");
+        const frameCount = 61;
+        const frames = [];
+        const clamp = (n) => Math.min(1, Math.max(0, n));
+        let target = 0;
+        let progress = 0;
+        let drawnFrame = -1;
+        let animationFrame = 0;
+
+        function drawHeroFrame() {
+          if (staticHero.matches || !heroContext) return;
+          const ratio = Math.min(2, window.devicePixelRatio || 1);
+          const width = Math.round(heroCanvas.clientWidth * ratio);
+          const height = Math.round(heroCanvas.clientHeight * ratio);
+          const requested = Math.round(progress * (frameCount - 1));
+          let index = requested;
+          while (index >= 0 && !frames[index]?.naturalWidth) index--;
+          if (index < 0 || !width || !height) return;
+          const frame = frames[index];
+          if (width !== heroCanvas.width || height !== heroCanvas.height) {
+            heroCanvas.width = width;
+            heroCanvas.height = height;
+            drawnFrame = -1;
+          }
+          if (index === drawnFrame) return;
+          const scale = Math.max(width / frame.naturalWidth, height / frame.naturalHeight);
+          const imageWidth = frame.naturalWidth * scale;
+          const imageHeight = frame.naturalHeight * scale;
+          heroContext.drawImage(frame, (width - imageWidth) / 2, (height - imageHeight) / 2, imageWidth, imageHeight);
+          drawnFrame = index;
+        }
+
+        function renderHero() {
+          if (staticHero.matches) {
+            progress = 0;
+          } else {
+            const difference = target - progress;
+            progress = Math.abs(difference) <= .0012 ? target : progress + difference * .22;
+            drawHeroFrame();
+          }
+          heroInner.style.opacity = String(1 - clamp((progress - .38) / .42));
+          heroInner.style.pointerEvents = progress >= .8 ? "none" : "";
+          heroFoot.style.opacity = String(1 - clamp((progress - .62) / .34));
+          heroBar.style.transform = "scaleY(" + progress + ")";
+          animationFrame = progress !== target ? requestAnimationFrame(renderHero) : 0;
+        }
+
+        function updateHero() {
+          const bounds = heroWrap.getBoundingClientRect();
+          const travel = bounds.height - hero.offsetHeight;
+          const still = staticHero.matches || !heroContext;
+          header.classList.toggle("scrolled", bounds.bottom <= (still ? header.offsetHeight : hero.offsetHeight + 40));
+          target = still || travel <= 0 ? 0 : clamp(-bounds.top / travel);
+          heroCanvas.hidden = still;
+          if (!still && !frames.length) {
+            for (let index = 0; index < frameCount; index++) {
+              const frame = new Image();
+              frame.fetchPriority = index === 0 ? "auto" : "low";
+              frame.addEventListener("load", drawHeroFrame, { once: true });
+              frame.src = "assets/frames/athens-f" + String(index).padStart(3, "0") + ".jpg";
+              frames.push(frame);
+            }
+          }
+          if (!animationFrame) animationFrame = requestAnimationFrame(renderHero);
+        }
+
+        window.addEventListener("scroll", updateHero, { passive: true });
+        window.addEventListener("resize", updateHero);
+        staticHero.addEventListener("change", updateHero);
+        updateHero();
+
+        const roomVideo = document.getElementById("socratesVideo");
+        const videoPlay = document.getElementById("socratesPlayBtn");
+        videoPlay.addEventListener("click", () => roomVideo.play().catch(() => {}));
+        roomVideo.addEventListener("playing", () => videoPlay.classList.remove("show"));
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (!reducedMotion.matches && "IntersectionObserver" in window) {
+          const videoObserver = new IntersectionObserver(([entry], observer) => {
+            if (!entry.isIntersecting) return;
+            if (!reducedMotion.matches && !roomVideo.ended && !roomVideo.currentTime) {
+              roomVideo.play().catch(() => videoPlay.classList.add("show"));
+            }
+            observer.disconnect();
+          }, { threshold: .25 });
+          videoObserver.observe(roomVideo);
+        }
+
+        /* story guide demo: the real app flow, one segment at a time.
+           The painting stays full-bleed and only the sheet changes:
+           次へ advances one segment and the pill counts n / 7, 質問する
+           swaps the sheet to a sample Q&A and back, and after the last
+           segment the sheet asks whether to save the work to the
+           collection, ending with a saved / not-saved completion —
+           exactly how the journey ends in the app. */
+        var gSegs = Array.prototype.slice.call(document.querySelectorAll(".gseg"));
+        var gPill = document.getElementById("gPill");
+        var gSave = document.getElementById("gSave");
+        var gDone = document.getElementById("gDone");
+        var gQa = document.getElementById("gQa");
+        var gSheet = document.getElementById("gSheet");
+        var gHandle = document.getElementById("gHandle");
+        var gIdx = 0;
+        /* --- draggable / fully collapsible sheet ---
+           Two states only: expanded, and fully collapsed — swiping the
+           handle down (or tapping it) slides the whole sheet off the
+           bottom of the phone screen so the painting is visible
+           full-screen. There is deliberately no minimized one-line
+           state; while collapsed, only the small floating ガイドを表示
+           button (.greopen) remains, and tapping it brings the sheet
+           back. Dragging follows the finger with transitions off
+           (Pointer Events, mouse + touch); on release past the snap
+           threshold it collapses, otherwise it snaps back. Drag is
+           disabled while Q&A or the save views are showing (fixed
+           expanded), and every segment change resets the sheet to
+           expanded so the new text is readable. */
+        var gCollapsed = false;
+        var gReopen = document.getElementById("gReopen");
+        function gIsSegActive(){
+          return gSegs.some(function(s){ return s.classList.contains("on"); });
+        }
+        function gSyncHandle(){
+          if (!gHandle) return;
+          var draggable = gIsSegActive();
+          if (gSheet) gSheet.classList.toggle("drag-disabled", !draggable);
+          gHandle.setAttribute("aria-expanded", String(!gCollapsed));
+          gHandle.setAttribute("aria-label", gCollapsed ? "解説を広げる" : "解説を畳む");
+          gHandle.setAttribute("aria-disabled", String(!draggable));
+          gHandle.tabIndex = (draggable && !gCollapsed) ? 0 : -1;
+          /* the floating reopen button exists only in the fully
+             collapsed state of a guide segment */
+          if (gReopen) gReopen.hidden = !(gCollapsed && draggable);
+        }
+        function gSetCollapsed(v){
+          var activeControl = document.activeElement;
+          gCollapsed = !!v;
+          if (gSheet) {
+            gSheet.classList.toggle("is-collapsed", gCollapsed);
+            gSheet.style.transform = "";
+          }
+          gSyncHandle();
+          if (gCollapsed && activeControl === gHandle && gReopen) {
+            gReopen.focus({ preventScroll: true });
+          } else if (!gCollapsed && activeControl === gReopen && gHandle) {
+            gHandle.focus({ preventScroll: true });
+          }
+        }
+        function gResetSheet(){ gSetCollapsed(false); }
+        function gShowOnly(el){
+          gSegs.forEach(function(s){ s.classList.remove("on"); });
+          [gSave, gDone, gQa].forEach(function(v){ if (v) v.classList.remove("on"); });
+          if (el) el.classList.add("on");
+          /* segment views may be collapsed; Q&A / save / done are fixed expanded */
+          if (!el || el.classList.contains("gseg")) { /* keep state, synced below */ }
+          else gCollapsed = false;
+          if (gSheet && !gIsSegActive()) {
+            gSheet.classList.remove("is-collapsed");
+            gSheet.style.transform = "";
+            gCollapsed = false;
+          }
+          gSyncHandle();
+        }
+        function gShowSeg(i){
+          gIdx = Math.max(0, Math.min(gSegs.length - 1, i));
+          gResetSheet();
+          gShowOnly(gSegs[gIdx]);
+          if (gPill) gPill.textContent = (gIdx + 1) + " / " + gSegs.length;
+        }
+        if (gHandle && gSheet) {
+          var dragId = null, dragStartY = 0, dragDelta = 0, dragMoved = false, suppressClick = false;
+          var SNAP = 64, MAXD = 320;
+          gHandle.addEventListener("pointerdown", function(e){
+            if (!gIsSegActive() || gCollapsed) return;
+            dragId = e.pointerId;
+            dragStartY = e.clientY;
+            dragDelta = 0;
+            dragMoved = false;
+            try { gHandle.setPointerCapture(dragId); } catch(err) {}
+            gSheet.classList.add("dragging");
+            e.preventDefault();
+          });
+          gHandle.addEventListener("pointermove", function(e){
+            if (dragId === null || e.pointerId !== dragId) return;
+            /* downward only: the sheet is being pushed off the screen */
+            var d = Math.max(0, Math.min(MAXD, e.clientY - dragStartY));
+            dragDelta = d;
+            if (d > 4) dragMoved = true;
+            gSheet.style.transform = "translateY(" + d + "px)";
+          });
+          function dragEnd(e){
+            if (dragId === null || (e && e.pointerId !== dragId)) return;
+            dragId = null;
+            gSheet.classList.remove("dragging");
+            var d = dragDelta;
+            var wasTap = !dragMoved && Math.abs(d) < 6;
+            dragDelta = 0; dragMoved = false;
+            if (wasTap) {
+              suppressClick = true;
+              setTimeout(function(){ suppressClick = false; }, 350);
+              gSetCollapsed(true);
+              return;
+            }
+            if (d > SNAP) gSetCollapsed(true);
+            else { gSheet.style.transform = ""; /* snap back */ }
+          }
+          gHandle.addEventListener("pointerup", dragEnd);
+          gHandle.addEventListener("pointercancel", dragEnd);
+          gHandle.addEventListener("click", function(e){
+            if (suppressClick) { e.preventDefault(); return; }
+            if (!gIsSegActive() || gCollapsed) return;
+            /* keyboard / assistive click (no preceding pointer drag) */
+            if (e.detail === 0) gSetCollapsed(true);
+          });
+          gHandle.addEventListener("keydown", function(e){
+            if (!gIsSegActive() || gCollapsed) return;
+            if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+              e.preventDefault();
+              gSetCollapsed(true);
+            }
+          });
+          /* clicks on the inner Next / 質問する buttons are normal
+             buttons below the handle and keep working while expanded */
+          gSyncHandle();
+        }
+        if (gReopen) gReopen.addEventListener("click", function(){ gSetCollapsed(false); });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-gnext]"), function(btn){
+          btn.addEventListener("click", function(){
+            if (gIdx < gSegs.length - 1) gShowSeg(gIdx + 1);
+            else gShowOnly(gSave);
+          });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("[data-gqa-open]"), function(btn){
+          btn.addEventListener("click", function(){ gShowOnly(gQa); });
+        });
+        var gQaBack = document.getElementById("gQaBack");
+        if (gQaBack) gQaBack.addEventListener("click", function(){ gShowSeg(gIdx); });
+        var gQaA = document.getElementById("gQaA");
+        var gQaAText = document.getElementById("gQaAText");
+        Array.prototype.forEach.call(document.querySelectorAll(".gqchip"), function(chip){
+          chip.addEventListener("click", function(){
+            if (gQaAText) gQaAText.textContent = chip.getAttribute("data-a");
+            if (gQaA) gQaA.hidden = false;
+          });
+        });
+        var gDoneT = document.getElementById("gDoneT");
+        var gDoneB = document.getElementById("gDoneB");
+        var gSaveYes = document.getElementById("gSaveYes");
+        var gSaveNo = document.getElementById("gSaveNo");
+        if (gSaveYes) gSaveYes.addEventListener("click", function(){
+          if (gDoneT) gDoneT.textContent = "コレクションに保存しました";
+          if (gDoneB) gDoneB.innerHTML = "《アルノルフィーニ夫妻像》<br />ナショナル・ギャラリー、ロンドン ・ ガイドの記録つき";
+          gShowOnly(gDone);
+        });
+        if (gSaveNo) gSaveNo.addEventListener("click", function(){
+          if (gDoneT) gDoneT.textContent = "保存せずに終了しました";
+          if (gDoneB) gDoneB.innerHTML = "ガイドはここまでです。<br />保存は、作品の前でいつでもやり直せます。";
+          gShowOnly(gDone);
+        });
+        var gRestart = document.getElementById("gRestart");
+        if (gRestart) gRestart.addEventListener("click", function(){ gShowSeg(0); });
+        if (gSegs.length) gShowSeg(0);
+      })();
+    </script>
+    <script>
+      (() => {
+        const form = document.getElementById("ctaForm");
+        const email = document.getElementById("ctaEmail");
+        const submit = document.getElementById("ctaSubmit");
+        const status = document.getElementById("ctaStatus");
+
+        form.addEventListener("submit", async (event) => {
+          event.preventDefault();
+          if (submit.disabled) return;
+          submit.disabled = true;
+          email.readOnly = true;
+          status.textContent = "事前登録を受け付けています。";
+          const controller = new AbortController();
+          const timeout = window.setTimeout(() => controller.abort(), 12000);
+
+          try {
+            const response = await fetch(form.action, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify({ email: email.value, website: form.elements.website.value }),
+              signal: controller.signal,
+            });
+            if (response.status === 400) {
+              status.textContent = "メールアドレスを確認して、もう一度お試しください。";
+              return;
+            }
+            if (!response.ok || (await response.json()).ok !== true) throw new Error();
+            form.reset();
+            status.textContent = "事前登録を受け付けました。";
+          } catch {
+            status.textContent = "事前登録を受け付けられませんでした。時間をおいてもう一度お試しください。";
+          } finally {
+            window.clearTimeout(timeout);
+            email.readOnly = false;
+            submit.disabled = false;
+          }
+        });
+        submit.disabled = false;
+      })();
+    </script>
+  </body>
+</html>

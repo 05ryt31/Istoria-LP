@@ -1,0 +1,13 @@
+{
+  "name": "istoria-lp-local",
+  "compatibility_date": "2026-11-11",
+  "pages_build_output_dir": "./dist",
+  "send_metrics": false,
+  "d1_databases": [
+    {
+      "binding": "WAITLIST_DB",
+      "database_name": "istoria-lp-local",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ]
+}
